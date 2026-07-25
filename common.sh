@@ -24,8 +24,12 @@ _color() {
     printf "\e[${!COL_VAR}m%s\e[0m" "${TEXT}"
 }
 
+_logrender() {
+    echo -n "[$(_color bright_black "$(date +'%Y-%m-%d %H:%M:%S')")] [${SCRIPT}] $*"
+}
+
 _log() {
-    stdbuf -o0 -e0 echo -e "[$(_color bright_black "$(date +'%Y-%m-%d %H:%M:%S')")] [${SCRIPT}] $*" >/dev/stderr
+    stdbuf -o0 -e0 echo -e "$(_logrender "$@")" >/dev/stderr
 }
 
 _debug() {
@@ -49,4 +53,50 @@ _info() {
 _fatal() {
     _log "[$(_color bright_magenta "FATAL")] $*"
     exit 1
+}
+
+_read() {
+    local PROMPT="${1}"
+    local DEFAULT="${2:-}"
+    local INPUT
+
+    if [ -n "$DEFAULT" ]; then
+        LINE="$(_logrender "$(_color yellow "$PROMPT") [$DEFAULT]: ")"
+        INPUT="${INPUT:-$DEFAULT}"
+    else
+        LINE="$(_logrender "$(_color yellow "$PROMPT"): ")"
+    fi
+
+    echo -n "$LINE" >/dev/stderr
+    read -r INPUT </dev/tty
+}
+
+_yesno() {
+    local PROMPT="${1}"
+    local DEFAULT="${2:-}"
+    local INPUT
+
+    if [ -n "$DEFAULT" ]; then
+        LINE="$(_logrender "$(_color yellow "$PROMPT") [$DEFAULT]: ")"
+        INPUT="${INPUT:-$DEFAULT}"
+    else
+        LINE="$(_logrender "$(_color yellow "$PROMPT") [y/n]: ")"
+    fi
+
+    echo -n "$LINE" >/dev/stderr
+    read -r -n 1 INPUT </dev/tty
+    echo "" >/dev/stderr
+
+    if [[ -n "$DEFAULT" ]] && [[ "$INPUT" == "" ]]; then
+        INPUT="$DEFAULT"
+    fi
+
+    if [[ "$INPUT" =~ ^[Yy]$ ]]; then
+        return 0
+    elif [[ "$INPUT" =~ ^[Nn]$ ]]; then
+        return 1
+    else
+        _warn "Invalid input: $INPUT. Please enter 'y' or 'n'."
+        _yesno "$PROMPT" "$DEFAULT"
+    fi
 }
