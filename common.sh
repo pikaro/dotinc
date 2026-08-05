@@ -68,7 +68,7 @@ _read() {
     fi
 
     echo -n "$LINE" >/dev/stderr
-    read -r INPUT </dev/tty
+    read -r </dev/tty
 }
 
 _yesno() {
