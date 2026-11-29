@@ -1,3 +1,9 @@
+#!/bin/bash
+
+if [[ $- != *i* ]]; then
+    set -eEuo pipefail
+fi
+
 _SHELL="$(ps -p $$ -o comm=)"
 
 if [[ "${_SHELL}" == *"bash" ]]; then
