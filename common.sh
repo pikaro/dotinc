@@ -1,3 +1,5 @@
+#!/bin/bash
+
 SCRIPT="$(basename "$0")"
 
 _COL_black=30
@@ -99,4 +101,11 @@ _yesno() {
         _warn "Invalid input: $INPUT. Please enter 'y' or 'n'."
         _yesno "$PROMPT" "$DEFAULT"
     fi
+}
+
+_slugify() {
+    local INPUT="${1}"
+    local SLUG
+    SLUG="$(echo "$INPUT" | tr '[:upper:]' '[:lower:]' | tr -c '[:alnum:]-' '-' | sed -e 's/^-*//' -e 's/-*$//')"
+    echo "$SLUG"
 }
