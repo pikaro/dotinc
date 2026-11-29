@@ -33,11 +33,3 @@ urlencode() {
     done
     echo "${ENCODED}"
 }
-
-claude() {
-    agent claude
-}
-
-codex() {
-    agent codex
-}
