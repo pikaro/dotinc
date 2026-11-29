@@ -1,3 +1,7 @@
+#!/bin/bash
+
+set -a
+
 _function_exists() {
     declare -f -F $1 >/dev/null
     return $?
@@ -28,4 +32,12 @@ urlencode() {
         esac
     done
     echo "${ENCODED}"
+}
+
+claude() {
+    agent claude
+}
+
+codex() {
+    agent codex
 }
