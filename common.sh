@@ -109,3 +109,35 @@ _slugify() {
     SLUG="$(echo "$INPUT" | tr '[:upper:]' '[:lower:]' | tr -c '[:alnum:]-' '-' | sed -e 's/^-*//' -e 's/-*$//')"
     echo "$SLUG"
 }
+
+# Truncate INPUT to at most MAX characters, marking the cut with 8 hex chars of sha256(INPUT)
+# so distinct long inputs stay distinct
+# WHERE=suffix (default) - first MAX - 9 chars + "-" + hash
+# WHERE=prefix - hash + "-" + last MAX - 9 chars
+_truncate() {
+    local INPUT="${1}"
+    local MAX="${2}"
+    local WHERE="${3:-suffix}"
+    local KEEP
+    local HASH
+
+    if ! [[ "$MAX" =~ ^[0-9]+$ ]] || ((MAX < 10)); then
+        _fatal "_truncate: max length must be an integer >= 10, got '${MAX}'"
+    fi
+    if [[ "$WHERE" != suffix && "$WHERE" != prefix ]]; then
+        _fatal "_truncate: position must be 'suffix' or 'prefix', got '${WHERE}'"
+    fi
+
+    if ((${#INPUT} <= MAX)); then
+        echo "$INPUT"
+        return
+    fi
+
+    KEEP=$((MAX - 9))
+    HASH="$(printf %s "$INPUT" | sha256sum | cut -c1-8)"
+    if [[ "$WHERE" == prefix ]]; then
+        echo "${HASH}-${INPUT:${#INPUT}-KEEP}"
+    else
+        echo "${INPUT:0:KEEP}-${HASH}"
+    fi
+}
